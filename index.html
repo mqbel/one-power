@@ -20,7 +20,8 @@ header{display:flex;align-items:center;gap:18px;margin-bottom:24px}
 header img{width:58px;height:58px}
 header h1{margin:0;font-family:var(--f-num);font-size:38px;font-weight:700;color:var(--lantern);letter-spacing:.03em;text-shadow:0 0 18px rgba(242,166,90,.4)}
 header .sub{color:var(--muted);font-size:14px}
-header .live{margin-inline-start:auto;text-align:left;color:var(--muted);font-size:13px}
+header .vt{margin-inline-start:auto}
+header .live{text-align:left;color:var(--muted);font-size:13px}
 header .live b{display:block;color:var(--moon);font-family:var(--f-num);font-size:20px;font-weight:600}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);margin-inline-end:6px;vertical-align:middle}
 h2{font-size:18px;margin:30px 0 12px;color:var(--tent);display:flex;align-items:baseline;gap:12px}
@@ -92,20 +93,44 @@ tfoot td{font-weight:600;color:var(--lantern);border-top:1px solid var(--line);b
 .foot{margin-top:18px;font-size:12px;color:var(--muted);line-height:1.8}
 @media (max-width:1100px){.cmpwrap,.stores{grid-template-columns:1fr}.rk{grid-template-columns:1fr}.rk svg{max-width:260px;margin:auto}.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:18px}table{font-size:12.5px}}
 .tw{overflow-x:auto}
-@media (max-width:700px){
-  .wrap{padding:14px 12px 32px}
-  header{flex-wrap:wrap;gap:10px} header h1{font-size:28px} header .live{margin-inline-start:0;width:100%;text-align:right}
-  .kpis,.cmpwrap .cmp,.cmp{grid-template-columns:1fr}
-  .k .v{font-size:38px}
-  .st{grid-template-columns:120px minmax(0,1fr)}
-  .chart svg{height:150px} .rkline svg{height:150px}
-  .chart .lg{flex-wrap:wrap;gap:8px}
-  h2{flex-wrap:wrap}
-  table{min-width:720px}
-  .cmpwrap,.stores,.rk{grid-template-columns:1fr}
-  .rk svg{max-width:240px;margin:auto}
-  .k .t,.k .b{flex-wrap:wrap}
-}
+/* Phone layout: on html.mob (set from the device, or forced with the view icons). */
+.vt{display:flex;gap:6px}
+.vt button{width:40px;height:36px;border:1px solid var(--line);background:rgba(5,11,28,.5);color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
+.vt button svg{width:18px;height:18px}
+.vt button.on{border-color:var(--lantern);color:var(--lantern);background:rgba(242,166,90,.12)}
+.vt button:focus-visible{outline:2px solid var(--lantern);outline-offset:2px}
+.daylist{display:none}
+html.mob body{font-size:14px}
+html.mob .wrap{max-width:480px;padding:12px 12px 32px}
+html.mob.forced .wrap{border-inline:1px solid var(--line);min-height:100vh}
+html.mob header{display:grid;grid-template-columns:48px 1fr auto;gap:4px 10px;align-items:center;margin-bottom:14px}
+html.mob header img{width:44px;height:44px} html.mob header h1{font-size:25px} html.mob header .sub{font-size:12px}
+html.mob header .live{grid-column:1/-1;margin:0;text-align:right;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:12px}
+html.mob header .live b{display:inline;font-size:15px}
+html.mob header .vt{grid-column:3;grid-row:1}
+html.mob h2{font-size:16px;margin:22px 0 10px;flex-wrap:wrap;gap:4px 10px}
+html.mob .kpis{grid-template-columns:1fr;gap:10px}
+html.mob .k{display:grid;grid-template-columns:minmax(0,1fr) 128px;grid-template-areas:"i g" "l g" "v g" "t t" "b b" "n n";column-gap:8px;padding:12px 14px;gap:3px 8px}
+html.mob .k .i{grid-area:i} html.mob .k .l{grid-area:l;font-size:14px} html.mob .k .v{grid-area:v;font-size:32px;text-align:right}
+html.mob .k .gauge{grid-area:g;max-width:128px;align-self:center} html.mob .k .t{grid-area:t;font-size:12px}
+html.mob .k .b{grid-area:b;flex-wrap:wrap} html.mob .k .n{grid-area:n;font-size:11.5px}
+html.mob .cmpwrap{grid-template-columns:1fr;gap:10px}
+html.mob .cmpwrap .cmp,html.mob .cmp{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html.mob .c{padding:10px 12px} html.mob .c .l{font-size:12.5px} html.mob .c .now{font-size:24px} html.mob .c .row{flex-wrap:wrap;gap:4px}
+html.mob .c .was{font-size:11.5px} html.mob .c .was:nth-of-type(n+2){display:none}
+html.mob .stores{grid-template-columns:1fr;gap:10px}
+html.mob .rk{grid-template-columns:1fr} html.mob .rk svg{max-width:230px;margin:auto}
+html.mob .st{grid-template-columns:110px minmax(0,1fr);gap:10px}
+html.mob .chart{padding:10px 10px 4px} html.mob .chart svg,html.mob .rkline svg{height:140px} html.mob .chart .lg{flex-wrap:wrap;gap:6px 10px;font-size:11px}
+html.mob .tw{display:none}
+html.mob .daylist{display:flex;flex-direction:column;gap:6px}
+.dl{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:4px 10px;border:1px solid var(--line);background:var(--glass);padding:8px 12px}
+.dl .d{font-size:12.5px;line-height:1.3} .dl .d .num{display:block;color:var(--muted);font-size:12px}
+.dl .s{font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 10px} .dl .s .num{color:var(--moon)}
+.dl b{font-family:var(--f-num);font-size:22px;color:var(--lantern);font-weight:600;text-align:left}
+.dl b small{display:block;font-size:10.5px;color:var(--muted);font-weight:500;text-align:left;font-family:var(--f-ar)}
+.dl.today{border-color:var(--lantern);background:rgba(242,166,90,.1)} .dl.base{background:rgba(143,163,200,.08)} .dl.base b{color:var(--moon)}
+.dl.rest{grid-template-columns:1fr;text-align:center;color:var(--muted);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -115,6 +140,10 @@ tfoot td{font-weight:600;color:var(--lantern);border-top:1px solid var(--line);b
   <header>
     <img src="logo.png" alt="">
     <div><h1>One &amp; Power</h1><div class="sub">مؤشرات لعبة سنام · من <span class="num">5/12/2026</span> إلى <span class="num">9/1/2027</span></div></div>
+    <div class="vt" role="group" aria-label="طريقة العرض">
+      <button type="button" data-v="mobile" title="عرض الجوال" aria-label="عرض الجوال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M10.5 18.5h3"/></svg></button>
+      <button type="button" data-v="desktop" title="عرض الكمبيوتر" aria-label="عرض الكمبيوتر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5"/><path d="M8.5 20.5h7M12 16.5v4"/></svg></button>
+    </div>
     <div class="live"><span class="dot"></span>تحديث مباشر كل 10 دقائق<b id="upd">—</b><span id="dayn"></span></div>
   </header>
 
@@ -141,6 +170,7 @@ tfoot td{font-weight:600;color:var(--lantern);border-top:1px solid var(--line);b
     <tbody id="rows"></tbody>
     <tfoot id="tot"></tfoot>
   </table></div>
+  <div class="daylist" id="daylist"></div>
   <div class="foot" id="foot"></div>
 </div>
 <script>
@@ -373,10 +403,39 @@ function render(data) {
   const avg = (ds, f) => { const v = ds.map(f).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   $("tot").innerHTML = `<tr><td>المجموع حتى الآن</td><td>${fmt(newSince)}</td><td>${fmt(P.total)}</td><td>${firstTotal ? "+" + ((P.total - firstTotal) / firstTotal * 100).toFixed(0) + "%" : "—"}</td>
     <td>متوسط ${fmt(avg(past, (d) => byDate[d]?.game.players.active24h))}</td><td>${fmt(P.active30d)}</td><td>${fmt(Math.max(...past.map((d) => byDate[d]?.peaks?.online || 0)))}</td><td>${fmt(txSince)}</td></tr>`;
+  // Phone: one card per day (past days only), baseline first, today highlighted.
+  let pt = firstTotal;
+  const items = past.map((d) => { const s = byDate[d], tot = s?.game.players.total ?? null, g = tot != null && pt ? (tot - pt) / pt * 100 : null; if (tot != null) pt = tot;
+    return `<div class="dl${d === today ? " today" : ""}"><span class="d">${d === today ? "اليوم" : wdf.format(new Date(d))}<span class="num">${md(d)}</span></span>
+      <span class="s"><span>الإجمالي <span class="num">${fmt(tot)}</span></span><span>نشطين <span class="num">${fmt(s?.game.players.active24h)}</span></span>${g != null ? `<span class="chip">▲ +${g.toFixed(1)}%</span>` : ""}</span>
+      <b>${fmt(sign[d]?.players)}<small>لاعب جديد</small></b></div>`; });
+  const left = days.length - past.length;
+  $("daylist").innerHTML = `<div class="dl base"><span class="d">قبل 5/12<span class="num">متوسط يومي</span></span><span class="s"><span>نشطين <span class="num">${fmt(B.dau?.v)}</span></span><span>عمليات <span class="num">${fmt(B.tx)}</span></span></span><b>${fmt(B.sign)}<small>لاعب جديد</small></b></div>`
+    + items.reverse().join("") + (left ? `<div class="dl rest">باقي ${left} يوم حتى 9 يناير</div>` : "");
   $("foot").innerHTML = `المصدر: قاعدة بيانات اللعبة مباشرة (حسابات اللاعبين ونشاطهم)، وتُقرأ كل 10 دقائق. اللاعب الجديد = حساب جديد أُنشئ بعد تحميل اللعبة.
     <br>الوتيرة السنوية محسوبة من الأيام المكتملة منذ 5 ديسمبر. الخط المتقطع في الشريط يوضح الوتيرة مقابل المستهدف.
     <br>نشطين يومياً = لعبوا آخر 24 ساعة · شهرياً = آخر 30 يوم · ذروة المتصلين = أعلى عدد بنفس اللحظة في اليوم.`;
 }
+
+// View: phone layout from the device, or forced with the icons (remembered on this device).
+const vpMeta = document.querySelector('meta[name="viewport"]');
+function applyView() {
+  const pref = localStorage.getItem("pw-view");
+  const isPhone = Math.min(screen.width, screen.height) < 700 || innerWidth < 700;
+  const mob = pref ? pref === "mobile" : isPhone;
+  document.documentElement.classList.toggle("mob", mob);
+  document.documentElement.classList.toggle("forced", mob && !isPhone);
+  vpMeta.content = !mob && isPhone ? "width=1500" : "width=device-width,initial-scale=1,viewport-fit=cover";
+  for (const b of document.querySelectorAll(".vt button")) b.classList.toggle("on", (b.dataset.v === "mobile") === mob);
+}
+for (const b of document.querySelectorAll(".vt button")) b.addEventListener("click", () => {
+  const isPhone = Math.min(screen.width, screen.height) < 700;
+  // Choosing the view that matches the device clears the override.
+  if ((b.dataset.v === "mobile") === isPhone) localStorage.removeItem("pw-view"); else localStorage.setItem("pw-view", b.dataset.v);
+  applyView();
+});
+addEventListener("resize", () => { if (!localStorage.getItem("pw-view")) applyView(); });
+applyView();
 
 // One tooltip for every element with data-tip (radar vertices, gauge marks, rank points).
 const tip = document.getElementById("tip");
