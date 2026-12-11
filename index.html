@@ -47,6 +47,32 @@ h2 small{font-size:12.5px;color:var(--muted);font-weight:500}
 .c .now{font-family:var(--f-num);font-size:34px;font-weight:600;color:var(--lantern);direction:ltr}
 .c .was{font-size:12.5px;color:var(--muted)} .c .was .num{font-size:14px;color:var(--moon)}
 tr.base td{background:rgba(143,163,200,.08);color:var(--muted);font-size:13px;border-bottom:1px solid rgba(143,163,200,.35)}
+.gauge{width:100%;max-width:230px;align-self:center;display:block;margin:2px auto 0}
+#tip{position:fixed;pointer-events:none;z-index:9;background:#0b1530;border:1px solid rgba(242,166,90,.5);color:var(--tent);font-size:12.5px;padding:6px 10px;max-width:280px;opacity:0;transition:opacity .12s;line-height:1.6;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#tip.on{opacity:1}
+[data-tip]{cursor:help}
+.cmpwrap{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px;align-items:stretch}
+.cmpwrap .cmp{grid-template-columns:repeat(3,minmax(0,1fr))}
+.radar{border:1px solid rgba(242,166,90,.3);background:var(--glass);padding:12px 14px}
+.radar .rt{font-size:14px} .radar .rt small{color:var(--muted);font-size:12px;margin-inline-start:6px}
+.radar svg{width:100%;display:block}
+.stores{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:14px}
+.sc{border:1px solid var(--line);background:var(--glass);padding:14px 16px;position:relative}
+.sc::before,.sc::after{content:"";position:absolute;width:14px;height:14px;border:2px solid rgba(220,232,255,.5)}
+.sc::before{top:-1px;right:-1px;border-left:0;border-bottom:0}.sc::after{bottom:-1px;left:-1px;border-right:0;border-top:0}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.sh b{font-size:17px}.sh .num{color:var(--muted);font-size:12px;letter-spacing:.12em}
+.rk{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px;align-items:center}
+.rk svg{width:100%}
+.sweep{transform-origin:130px 130px;animation:sw 6s linear infinite}
+@keyframes sw{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sweep{animation:none}}
+.lst{display:flex;flex-direction:column;gap:0}
+.lst div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(143,163,200,.12);font-size:13px;color:var(--muted)}
+.lst div b{font-family:var(--f-num);color:var(--moon);font-weight:500;direction:ltr}
+.lst div b.o{color:var(--lantern)}
+.st{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
+.ring{position:relative}.ring svg{width:100%;display:block}
+.rkline{margin-top:14px}.rkline svg{height:170px}
 .k .n{font-size:12px;color:rgba(143,163,200,.85);border-top:1px dashed var(--line);padding-top:6px;margin-top:auto}
 .chart{border:1px solid var(--line);background:var(--glass);padding:14px 16px 6px}
 .chart svg{width:100%;height:190px;display:block}
@@ -64,10 +90,27 @@ tr.future td{color:rgba(143,163,200,.35)} tr.future td:first-child{color:rgba(23
 tr.wk td{border-top:1px solid rgba(143,163,200,.3)}
 tfoot td{font-weight:600;color:var(--lantern);border-top:1px solid var(--line);background:rgba(5,11,28,.5)}
 .foot{margin-top:18px;font-size:12px;color:var(--muted);line-height:1.8}
-@media (max-width:1100px){.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:18px}table{font-size:12.5px}}
+@media (max-width:1100px){.cmpwrap,.stores{grid-template-columns:1fr}.rk{grid-template-columns:1fr}.rk svg{max-width:260px;margin:auto}.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:18px}table{font-size:12.5px}}
+.tw{overflow-x:auto}
+@media (max-width:700px){
+  .wrap{padding:14px 12px 32px}
+  header{flex-wrap:wrap;gap:10px} header h1{font-size:28px} header .live{margin-inline-start:0;width:100%;text-align:right}
+  .kpis,.cmpwrap .cmp,.cmp{grid-template-columns:1fr}
+  .k .v{font-size:38px}
+  .st{grid-template-columns:120px minmax(0,1fr)}
+  .chart svg{height:150px} .rkline svg{height:150px}
+  .chart .lg{flex-wrap:wrap;gap:8px}
+  h2{flex-wrap:wrap}
+  table{min-width:720px}
+  .cmpwrap,.stores,.rk{grid-template-columns:1fr}
+  .rk svg{max-width:240px;margin:auto}
+  .k .t,.k .b{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#f2a65a"/><stop offset="1" stop-color="#ffd08f"/></linearGradient></defs></svg>
+<div id="tip"></div>
 <div class="wrap">
   <header>
     <img src="logo.png" alt="">
@@ -79,17 +122,25 @@ tfoot td{font-weight:600;color:var(--lantern);border-top:1px solid var(--line);b
   <div class="kpis" id="kpis"></div>
 
   <h2>قبل وبعد 5 ديسمبر <small id="cmp-sub">متوسط يومي · خط القياس من إعادة الإطلاق 10 نوفمبر إلى 4 ديسمبر</small></h2>
-  <div class="cmp" id="cmp"></div>
+  <div class="cmpwrap"><div class="cmp" id="cmp"></div><div class="radar"><div class="rt">رادار النمو <small>قبل 5/12 مقابل بعده</small></div><svg id="spider" viewBox="0 0 400 330"></svg></div></div>
+
+  <h2>المتاجر <small>App Store · Google Play · الترتيب في فئة الاستراتيجية (السعودية)</small></h2>
+  <div class="stores">
+    <div class="sc"><div class="sh"><b>الترتيب</b><span class="num">STRATEGY · SA</span></div><div class="rk"><svg id="rkdial" viewBox="0 0 260 260"></svg><div id="rkside"></div></div></div>
+    <div class="sc"><div class="sh"><b>App Store</b><span class="num">iOS</span></div><div class="st" id="st-ios"></div></div>
+    <div class="sc"><div class="sh"><b>Google Play</b><span class="num">GPL</span></div><div class="st" id="st-play"></div></div>
+  </div>
+  <div class="chart rkline"><div class="lg"><span><i style="background:#f2a65a"></i>الترتيب من 5/12</span><span><i style="background:rgba(143,163,200,.5)"></i>قبل 5/12</span><span>كل ما نزل الخط فوق = ترتيب أفضل · مرّر على أي يوم</span></div><svg id="rkpath" preserveAspectRatio="none"></svg></div>
 
   <h2>النمو اليومي <small>من إعادة الإطلاق · الخط المتقطع = بداية 5 ديسمبر</small></h2>
   <div class="chart"><div class="lg"><span><i style="background:#f2a65a"></i>لاعبين جدد من 5/12</span><span><i style="background:rgba(143,163,200,.45)"></i>لاعبين جدد قبل 5/12 (خط القياس)</span><span><i style="background:#74c8ff"></i>نشطين يومياً</span></div><svg id="chart" preserveAspectRatio="none"></svg></div>
 
   <h2>جدول النمو اليومي <small>من 5 ديسمبر حتى 9 يناير · اليوم الحالي لم يكتمل</small></h2>
-  <table>
+  <div class="tw"><table>
     <thead><tr><th>اليوم</th><th>لاعبين جدد</th><th>إجمالي اللاعبين</th><th>نمو القاعدة</th><th>نشطين يومياً</th><th>نشطين شهرياً</th><th>ذروة المتصلين</th><th>عمليات شراء</th></tr></thead>
     <tbody id="rows"></tbody>
     <tfoot id="tot"></tfoot>
-  </table>
+  </table></div>
   <div class="foot" id="foot"></div>
 </div>
 <script>
@@ -134,32 +185,50 @@ function render(data) {
   const chip = (a, b) => a == null || b == null || b <= 0 ? "" : `<span class="chip${a < b ? " dn" : ""}">${a >= b ? "▲ +" : "▼ "}${Math.round((a - b) / b * 100)}%</span>`;
   const was = (label, v, extra = "") => `<span>قبل 5/12: ${label} <span class="num">${v}</span>${extra}</span>`;
   const pct = (v, t) => t ? Math.min(100, v / t * 100) : 0;
+  const expPct = Math.min(100, elapsed / yearDays * 100);
+  // ---------- shared visual helpers ----------
+  const esc = (t) => String(t).replace(/"/g, "&quot;");
+  // Semicircle gauge: p = achieved %, pace = projected annual %, exp = where we should be today %.
+  const gauge = (p, pace, exp) => {
+    const R = 78, cx = 100, cy = 92, pt = (f) => { const a = Math.PI * (1 - Math.min(1, Math.max(0, f))); return [cx + R * Math.cos(a), cy - R * Math.sin(a)]; };
+    const arc = (f) => { const [x, y] = pt(f); return `M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}`; };
+    const tick = (f, col, label) => { if (f == null) return ""; const a = Math.PI * (1 - Math.min(1, f / 100)), x1 = cx + (R - 13) * Math.cos(a), y1 = cy - (R - 13) * Math.sin(a), x2 = cx + (R + 9) * Math.cos(a), y2 = cy - (R + 9) * Math.sin(a);
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="3" data-tip="${esc(label)}"/>`; };
+    return `<svg class="gauge" viewBox="0 0 200 104"><path d="${arc(1)}" fill="none" stroke="rgba(143,163,200,.18)" stroke-width="12"/>
+      ${p > 0 ? `<path d="${arc(p / 100)}" fill="none" stroke="url(#gg)" stroke-width="12" data-tip="${esc(`محقق ${p.toFixed(1)}% من المستهدف`)}"/>` : ""}
+      ${tick(exp, "#dce8ff", `مفروض نكون هنا اليوم: ${exp?.toFixed(1)}% (حسب الأيام اللي مرت من السنة)`)}${tick(pace, "#74c8ff", `الوتيرة السنوية المتوقعة: ${pace?.toFixed(0)}% من المستهدف`)}
+      <text x="100" y="88" text-anchor="middle" fill="#f2a65a" font-size="22" font-family="Chakra Petch" font-weight="600">${p == null ? "—" : p < 10 ? p.toFixed(1) + "%" : Math.round(p) + "%"}</text>
+      <text x="100" y="101" text-anchor="middle" fill="#8fa3c8" font-size="9">محقق</text></svg>`;
+  };
   const K = (i, l, v, unit, target, tLabel, note, opt = {}) => {
     const p = v == null ? 0 : pct(v, target), pp = opt.pace != null ? pct(opt.pace, target) : null;
     return `<div class="k"><span class="i">KPI ${i}</span><span class="l">${l}</span>
       <span class="v${v == null ? " off" : ""}">${v == null ? "—" : opt.txt ?? fmt(v)}${unit ? `<small>${unit}</small>` : ""}</span>
       <span class="t"><span>المستهدف <b>${tLabel}</b></span><span><b>${v == null ? "—" : (v / target * 100).toFixed(v / target < .1 ? 1 : 0) + "%"}</b> محقق</span></span>
-      <span class="bar"><i style="width:${p}%"></i>${pp != null ? `<i class="pace" style="width:${pp}%"></i>` : ""}</span>
+      ${gauge(v == null ? null : v / target * 100, pp == null ? null : Math.min(100, opt.pace / target * 100), opt.noExp ? null : expPct)}
       ${opt.base ? `<span class="b">${opt.base}</span>` : ""}
       <span class="n">${note}</span></div>`;
   };
   const d30 = addDays(START, 30);
   $("kpis").innerHTML = [
     K(1, "نمو قاعدة اللاعبين", newSince, "لاعب جديد", 100000, "100,000 لاعب جديد", `بالوتيرة الحالية: <span class="num">${fmt(pace(newSince))}</span> سنوياً · الإجمالي الحين <span class="num">${fmt(P.total)}</span>`, { pace: pace(newSince), base: was("يومياً", fmt(B.sign)) + `<span>بعد: <span class="num">${fmt(A.sign)}</span> ${chip(A.sign, B.sign)}</span>` }),
-    K(2, "اللاعبون النشطون", P.active30d, "شهرياً", 80000, "80,000 لاعب", `يومياً <span class="num">${fmt(P.active24h)}</span> · أسبوعياً <span class="num">${fmt(P.active7d)}</span>`, { base: was("شهرياً", fmt(B.mau?.v)) + chip(P.active30d, B.mau?.v) }),
-    K(3, "الاحتفاظ بعد 30 يوماً", null, "", 20, "20%", today >= d30 ? "بانتظار إضافة قياس الدفعات في API اللعبة" : `يُقاس أول مرة يوم <span class="num">${md(d30)}</span> (بعد 30 يوم من البداية) · مؤشر مبكر: <span class="num">${Math.round(P.active7d / P.total * 100)}%</span> لعبوا آخر 7 أيام`, { base: B.ret ? was("لعبوا آخر 7 أيام", Math.round(B.ret.v * 100) + "%") + chip(P.active7d / P.total, B.ret.v) : "" }),
+    K(2, "اللاعبون النشطون", P.active30d, "شهرياً", 80000, "80,000 لاعب", `يومياً <span class="num">${fmt(P.active24h)}</span> · أسبوعياً <span class="num">${fmt(P.active7d)}</span>`, { noExp: 1, base: was("شهرياً", fmt(B.mau?.v)) + chip(P.active30d, B.mau?.v) }),
+    K(3, "الاحتفاظ بعد 30 يوماً", null, "", 20, "20%", today >= d30 ? "بانتظار إضافة قياس الدفعات في API اللعبة" : `يُقاس أول مرة يوم <span class="num">${md(d30)}</span> (بعد 30 يوم من البداية) · مؤشر مبكر: <span class="num">${Math.round(P.active7d / P.total * 100)}%</span> لعبوا آخر 7 أيام`, { noExp: 1, base: B.ret ? was("لعبوا آخر 7 أيام", Math.round(B.ret.v * 100) + "%") + chip(P.active7d / P.total, B.ret.v) : "" }),
     K(5, "المعاملات داخل اللعبة", txSince, "عملية", 50000, "50,000 عملية سنوياً", `بالوتيرة الحالية: <span class="num">${fmt(pace(txSince))}</span> سنوياً`, { pace: pace(txSince), base: was("يومياً", fmt(B.tx)) + `<span>بعد: <span class="num">${fmt(A.tx)}</span> ${chip(A.tx, B.tx)}</span>` }),
     K(6, "الرعايات المحصّلة", spons, "ريال", 1500000, "1.5 مليون ريال", "تُدخل يدوياً عند تحصيل كل رعاية"),
   ].join("");
 
   const C = (l, now, before, unit, note) => `<div class="c"><span class="l">${l}</span><div class="row"><span class="now">${now}</span>${chip(parseFloat(String(now).replace(/,/g, "")), parseFloat(String(before).replace(/,/g, "")))}</div>
     <span class="was">قبل 5/12: <span class="num">${before}</span>${unit ? " " + unit : ""}</span>${note ? `<span class="was">${note}</span>` : ""}</div>`;
+  const rkOf = (f) => { const v = data.snapshots.filter((s) => f(s.date) && s.ios?.rankStrategy != null && !s.ios.stale).map((s) => s.ios.rankStrategy); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const rbAvgC = rkOf((d) => d < START), rgAvgC = rkOf((d) => d >= START);
   $("cmp").innerHTML = [
     C("لاعبين جدد يومياً", fmt(A.sign), fmt(B.sign), "", `${bDays.length} يوم قبل · ${full.length} يوم بعد`),
     C("نشطين يومياً (متوسط)", fmt(A.dau?.v), fmt(B.dau?.v), "", B.dau ? `خط القياس من ${B.dau.n} أيام قراءة (بدأ القياس 29/11)` : ""),
     C("إجمالي اللاعبين", fmt(P.total), fmt(B.tot?.v), "", B.tot ? `قراءة ${md(B.tot.d)}` : ""),
     C("نشطين شهرياً", fmt(P.active30d), fmt(B.mau?.v), "", ""),
     C("عمليات شراء يومياً", fmt(A.tx), fmt(B.tx), "", "عدد العمليات فقط"),
+    `<div class="c"><span class="l">ترتيب المتجر (متوسط)</span><div class="row"><span class="now">#${rgAvgC ? Math.round(rgAvgC) : "—"}</span>${rbAvgC && rgAvgC ? `<span class="chip">▲ ${Math.round(rbAvgC - rgAvgC)} مركز</span>` : ""}</div><span class="was">قبل 5/12: <span class="num">#${rbAvgC ? Math.round(rbAvgC) : "—"}</span></span><span class="was">فئة الاستراتيجية · App Store السعودية</span></div>`,
   ].join("");
 
   // Chart: baseline days dim, growth days bright, dashed marker at START; daily active as a line.
@@ -177,6 +246,116 @@ function render(data) {
     + (by != null ? `<line x1="${x(bDays.length - 1) - bw / 2}" x2="${W}" y1="${by}" y2="${by}" stroke="rgba(220,232,255,.5)" stroke-dasharray="6 4"/><text x="${W - 6}" y="${by - 5}" fill="#dce8ff" font-size="11" text-anchor="end" direction="ltr">${fmt(B.sign)} :متوسط قبل 5/12</text>` : "")
     + `<polyline fill="none" stroke="#74c8ff" stroke-width="2" points="${axis.map((d, i) => av[i] != null ? `${x(i)},${y(av[i])}` : "").filter(Boolean).join(" ")}"/>`
     + axis.map((d, i) => av[i] != null ? `<circle cx="${x(i)}" cy="${y(av[i])}" r="2.5" fill="#74c8ff"><title>${d}: ${fmt(av[i])} نشط</title></circle>` : "").join("");
+
+  // ---------- growth spider radar: baseline vs since START, each axis scaled to the larger value ----------
+  const rAll = data.snapshots.filter((s) => s.ios?.rankStrategy != null && !s.ios.stale);
+  const rB = rAll.filter((s) => s.date < START).map((s) => s.ios.rankStrategy), rG = rAll.filter((s) => s.date >= START).map((s) => s.ios.rankStrategy);
+  const RELAUNCH_RANK = 84;
+  const avgA = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const rbAvg = avgA(rB), rgAvg = avgA(rG), rbBest = rB.length ? Math.min(...rB) : null;
+  const rgBest = Math.min(...data.snapshots.filter((s) => s.date >= START).map((s) => s.peaks?.rankBest ?? s.ios?.rankStrategy ?? 999));
+  {
+    const ax = [
+      ["لاعبين جدد يومياً", B.sign, A.sign, fmt],
+      ["نشطين يومياً", B.dau?.v, A.dau?.v, fmt],
+      ["نشطين شهرياً", B.mau?.v, P.active30d, fmt],
+      ["ترتيب المتجر", rbAvg && 101 - rbAvg, rgAvg && 101 - rgAvg, (v) => "#" + Math.round(101 - v)],
+      ["عمليات يومياً", B.tx, A.tx, fmt],
+    ];
+    const cx = 200, cy = 165, R = 118, n = ax.length, ang = (i) => -Math.PI / 2 + i * 2 * Math.PI / n;
+    const P2 = (i, f) => [cx + R * f * Math.cos(ang(i)), cy + R * f * Math.sin(ang(i))];
+    const poly = (k) => ax.map((a, i) => { const m = Math.max(a[1] || 0, a[2] || 0) || 1; return P2(i, (a[k] || 0) / m).map((v) => v.toFixed(1)).join(","); }).join(" ");
+    let g = [.25, .5, .75, 1].map((f) => `<polygon points="${ax.map((_, i) => P2(i, f).join(",")).join(" ")}" fill="none" stroke="rgba(143,163,200,${f === 1 ? .35 : .15})"/>`).join("");
+    g += ax.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${P2(i, 1)[0]}" y2="${P2(i, 1)[1]}" stroke="rgba(143,163,200,.15)"/>`).join("");
+    g += `<polygon points="${poly(1)}" fill="rgba(143,163,200,.25)" stroke="rgba(200,215,240,.7)" stroke-width="1.5"/>`;
+    g += `<polygon points="${poly(2)}" fill="rgba(242,166,90,.22)" stroke="#f2a65a" stroke-width="2.5"/>`;
+    g += ax.map((a, i) => { const [x, y] = P2(i, 1.16), m = Math.max(a[1] || 0, a[2] || 0) || 1, [vx, vy] = P2(i, (a[2] || 0) / m);
+      const mult = a[1] ? (a[0] === "ترتيب المتجر" ? `من ${a[3](a[1])} إلى ${a[3](a[2])}` : `×${(a[2] / a[1]).toFixed(1)}`) : "";
+      const tip = `${a[0]}: قبل 5/12 ${a[1] == null ? "—" : a[3](a[1])} · بعدها ${a[2] == null ? "—" : a[3](a[2])} ${mult ? "(" + mult + ")" : ""}`;
+      return `<circle cx="${vx}" cy="${vy}" r="6" fill="#f2a65a" stroke="#070d1f" stroke-width="2" data-tip="${esc(tip)}"/>
+        <text x="${x}" y="${y}" text-anchor="middle" fill="#e9e2d2" font-size="12.5" data-tip="${esc(tip)}">${a[0]}</text>
+        <text x="${x}" y="${y + 15}" text-anchor="middle" fill="#f2a65a" font-size="12" font-family="Chakra Petch" direction="ltr">${mult}</text>`; }).join("");
+    $("spider").innerHTML = g;
+  }
+
+  // ---------- rank radar: centre = #1, edge = #100; blips for the reference ranks ----------
+  {
+    const cx = 130, cy = 130, R = 118, rr = (k) => Math.max(6, Math.min(1, k / 100) * R);
+    const nowRank = cur.ios?.rankStrategy ?? rG[rG.length - 1] ?? null;
+    let g = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="rgba(5,11,28,.6)" stroke="rgba(143,163,200,.35)"/>`;
+    g += [25, 50, 75].map((k) => `<circle cx="${cx}" cy="${cy}" r="${rr(k)}" fill="none" stroke="rgba(143,163,200,.16)"/><text x="${cx}" y="${cy + rr(k) - 3}" text-anchor="middle" direction="ltr" fill="#8fa3c8" font-size="9" font-family="Chakra Petch">#${k}</text>`).join("");
+    g += `<circle cx="${cx}" cy="${cy}" r="${rr(10)}" fill="rgba(155,226,122,.08)" stroke="#9be27a" stroke-dasharray="3 3" data-tip="منطقة أفضل 10"/><text x="${cx}" y="${cy - rr(10) - 3}" text-anchor="middle" fill="#9be27a" font-size="9">أفضل 10</text>`;
+    g += `<line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="rgba(143,163,200,.12)"/><line x1="${cx}" y1="${cy - R}" x2="${cx}" y2="${cy + R}" stroke="rgba(143,163,200,.12)"/>`;
+    g += `<g class="sweep"><path d="M ${cx} ${cy} L ${cx + R} ${cy} A ${R} ${R} 0 0 0 ${cx + R * Math.cos(-.6)} ${cy + R * Math.sin(-.6)} Z" fill="url(#swg)"/></g>`;
+    g += `<defs><linearGradient id="swg" x1="1" y1="0" x2="0.6" y2="-0.4"><stop offset="0" stop-color="rgba(242,166,90,.45)"/><stop offset="1" stop-color="rgba(242,166,90,0)"/></linearGradient></defs>`;
+    const blips = [
+      [RELAUNCH_RANK, 200, "rgba(200,215,240,.7)", `إعادة الإطلاق 10/11: #${RELAUNCH_RANK}`],
+      [rbAvg, 235, "rgba(200,215,240,.7)", `متوسط قبل 5/12: #${Math.round(rbAvg)}`],
+      [rbBest, 275, "rgba(200,215,240,.9)", `أفضل ترتيب قبل 5/12: #${rbBest}`],
+      [rgBest < 999 ? rgBest : null, 330, "#9be27a", `أفضل ترتيب من 5/12: #${rgBest}`],
+      [nowRank, 30, "#f2a65a", `الترتيب الحين: #${nowRank}`],
+    ];
+    g += blips.filter((b) => b[0] != null).map(([k, deg, col, tip], i) => { const a = deg * Math.PI / 180, x = cx + rr(k) * Math.cos(a), y = cy + rr(k) * Math.sin(a), big = i === 4;
+      return `${big ? `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#f2a65a" opacity=".5"><animate attributeName="r" values="7;16;7" dur="2.4s" repeatCount="indefinite"/></circle>` : ""}
+        <circle cx="${x}" cy="${y}" r="${big ? 7 : 5}" fill="${col}" data-tip="${esc(tip)}"/><text x="${x + 9}" y="${y + 4}" fill="${col}" font-size="${big ? 13 : 10.5}" font-family="Chakra Petch" font-weight="600" direction="ltr">#${Math.round(k)}</text>`; }).join("");
+    $("rkdial").innerHTML = g;
+    const ch = (a, b) => a == null || b == null ? "" : `<span class="chip">▲ ${Math.round(b - a)} مركز</span>`;
+    $("rkside").innerHTML = `<div class="lst">
+      <div><span>الحين</span><b class="o" style="font-size:26px">#${nowRank ?? "—"}</b></div>
+      <div><span>أفضل من 5/12</span><b class="o">#${rgBest < 999 ? rgBest : "—"}</b></div>
+      <div><span>متوسط من 5/12</span><b>#${rgAvg ? Math.round(rgAvg) : "—"}</b></div>
+      <div><span>قبل 5/12: متوسط · أفضل</span><b>#${rbAvg ? Math.round(rbAvg) : "—"} · #${rbBest ?? "—"}</b></div>
+      <div><span>عند إعادة الإطلاق</span><b>#${RELAUNCH_RANK}</b></div>
+      <div><span>التحسن عن متوسط قبل 5/12</span>${ch(nowRank, rbAvg)}</div>
+      <div><span>ترتيب الألعاب العام</span><b>#${cur.ios?.rankGames ?? "—"}</b></div></div>`;
+  }
+
+  // ---------- store cards: rating ring + numbers, ratings pace before vs after ----------
+  {
+    const ring = (v, max, label) => { const R = 58, C = 2 * Math.PI * R, f = v == null ? 0 : v / max;
+      return `<div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" fill="none" stroke="rgba(143,163,200,.18)" stroke-width="10"/>
+        <circle cx="75" cy="75" r="${R}" fill="none" stroke="url(#gg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 75 75)" data-tip="${esc(label)}"/>
+        <text x="75" y="80" text-anchor="middle" fill="#dce8ff" font-size="32" font-family="Chakra Petch" font-weight="600">${v == null ? "—" : v.toFixed(2)}</text>
+        <text x="75" y="100" text-anchor="middle" fill="#8fa3c8" font-size="11">من 5 نجوم</text></svg></div>`; };
+    const iosS = data.snapshots.filter((s) => s.ios?.ratingCount != null && !s.ios.stale);
+    const atOrBefore = (d) => iosS.filter((s) => s.date <= d).pop(), first = iosS[0];
+    const b0 = atOrBefore(addDays(START, -1)), iNow = cur.ios || iosS[iosS.length - 1]?.ios;
+    const bRate = b0 && first && b0.date > first.date ? (b0.ios.ratingCount - first.ios.ratingCount) / span(first.date, b0.date) : null;
+    const gNew = b0 && iNow ? iNow.ratingCount - b0.ios.ratingCount : null, gRate = gNew != null ? gNew / Math.max(1, past.length) : null;
+    $("st-ios").innerHTML = ring(iNow?.rating, 5, `تقييم App Store ${iNow?.rating?.toFixed(3)} من 5`) + `<div class="lst">
+      <div><span>التقييمات</span><b>${fmt(iNow?.ratingCount)}</b></div>
+      <div><span>جديدة من 5/12</span><b class="o">+${fmt(gNew)}</b></div>
+      <div><span>يومياً بعد · قبل</span><b>${gRate == null ? "—" : gRate.toFixed(1)} · ${bRate == null ? "—" : bRate.toFixed(1)}</b></div>
+      <div><span>الإصدار</span><b>${iNow?.version ?? "—"}</b></div></div>`;
+    const pl = cur.play || data.snapshots.filter((s) => s.play).pop()?.play, pl0 = data.snapshots.filter((s) => s.date < START && s.play?.rating).pop()?.play;
+    $("st-play").innerHTML = ring(pl?.rating, 5, `تقييم Google Play ${pl?.rating} من 5`) + `<div class="lst">
+      <div><span>المراجعات</span><b>${pl?.reviewsLabel ?? "—"}</b></div>
+      <div><span>قبل 5/12</span><b>${pl0?.reviewsLabel ?? "—"}</b></div>
+      <div><span>التحميلات</span><b class="o">${pl?.installs ?? "—"}</b></div>
+      <div><span>آخر تحديث</span><b>${pl?.updated ?? "—"}</b></div></div>
+      <div class="n" style="grid-column:1/-1;font-size:11.5px;color:var(--muted)">قوقل يعرض المراجعات والتحميلات مقرّبة، فالتغير اليومي ما يبان إلا بعد ما تعدّي الشريحة.</div>`;
+  }
+
+  // ---------- rank path: BASE..today, lower rank number drawn higher ----------
+  {
+    const axisR = []; for (let d = BASE; d <= today; d = addDays(d, 1)) axisR.push(d);
+    const rm = { [BASE]: RELAUNCH_RANK }; for (const s of rAll) rm[s.date] = s.ios.rankStrategy;
+    const W = 1000, H = 170, top = 100, bw = W / axisR.length, x = (i) => W - (i + .5) * bw, y = (k) => 12 + (k - 1) / (top - 1) * (H - 34);
+    const sIdx = axisR.indexOf(START);
+    let g = `<rect x="${sIdx >= 0 ? x(sIdx) + bw / 2 : 0}" y="0" width="${W}" height="${H - 18}" fill="rgba(143,163,200,.06)"/>`;
+    g += [1, 10, 25, 50, 75, 100].map((k) => `<line x1="0" x2="${W}" y1="${y(k)}" y2="${y(k)}" stroke="rgba(143,163,200,${k === 10 ? .4 : .1})" ${k === 10 ? 'stroke-dasharray="4 4"' : ""}/><text x="${W - 4}" y="${y(k) - 2}" text-anchor="end" direction="ltr" fill="${k === 10 ? "#9be27a" : "#8fa3c8"}" font-size="9" font-family="Chakra Petch">#${k}</text>`).join("");
+    if (sIdx >= 0) g += `<line x1="${x(sIdx) + bw / 2}" x2="${x(sIdx) + bw / 2}" y1="0" y2="${H - 18}" stroke="#f2a65a" stroke-dasharray="4 4"/><text x="${x(sIdx) + bw / 2 + 4}" y="10" fill="#f2a65a" font-size="11" direction="ltr">5 ديسمبر</text>`;
+    // segments: break the line where a day has no reading
+    let seg = [], segs = [];
+    axisR.forEach((d, i) => { if (rm[d] != null) seg.push([x(i), y(rm[d]), d]); else if (seg.length) { segs.push(seg); seg = []; } });
+    if (seg.length) segs.push(seg);
+    for (const sg of segs) for (let j = 1; j < sg.length; j++) { const gp = sg[j][2] >= START; g += `<line x1="${sg[j - 1][0]}" y1="${sg[j - 1][1]}" x2="${sg[j][0]}" y2="${sg[j][1]}" stroke="${gp ? "#f2a65a" : "rgba(200,215,240,.55)"}" stroke-width="${gp ? 3 : 2}"/>`; }
+    let prev = null;
+    g += axisR.map((d, i) => { if (rm[d] == null) return ""; const k = rm[d], ch = prev == null ? "" : prev - k > 0 ? ` · تحسن ${prev - k} مركز` : prev - k < 0 ? ` · تراجع ${k - prev} مركز` : " · بدون تغيير"; prev = k;
+      return `<circle cx="${x(i)}" cy="${y(k)}" r="${d >= START ? 4.5 : 3}" fill="${d >= START ? "#f2a65a" : "#c8d7f0"}" data-tip="${esc(`${md(d)}: #${k}${ch}`)}"/>` + (d >= START ? `<text x="${x(i)}" y="${y(k) - 8}" text-anchor="middle" fill="#f2a65a" font-size="10" font-family="Chakra Petch">#${k}</text>` : ""); }).join("");
+    g += axisR.map((d, i) => i % 3 === 0 ? `<text x="${x(i)}" y="${H - 4}" fill="#8fa3c8" font-size="9" text-anchor="middle" font-family="Chakra Petch">${md(d)}</text>` : "").join("");
+    const sv = $("rkpath"); sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = g;
+  }
 
   // Table.
   let prevTotal = firstTotal;
@@ -199,6 +378,13 @@ function render(data) {
     <br>نشطين يومياً = لعبوا آخر 24 ساعة · شهرياً = آخر 30 يوم · ذروة المتصلين = أعلى عدد بنفس اللحظة في اليوم.`;
 }
 
+// One tooltip for every element with data-tip (radar vertices, gauge marks, rank points).
+const tip = document.getElementById("tip");
+const showTip = (e) => { const t = e.target.closest?.("[data-tip]"); if (!t) { tip.classList.remove("on"); return; }
+  tip.textContent = t.getAttribute("data-tip"); tip.classList.add("on");
+  const x = (e.touches ? e.touches[0] : e).clientX, y = (e.touches ? e.touches[0] : e).clientY;
+  tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, x + 14) + "px"; tip.style.top = (y + 16) + "px"; };
+addEventListener("mousemove", showTip); addEventListener("touchstart", showTip, { passive: true });
 let last = "";
 async function pull() {
   try {
