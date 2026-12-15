@@ -163,6 +163,8 @@ html.mob .daylist{display:flex;flex-direction:column;gap:6px}
 
 </div>
 <script>
+// Values read 15 Dec 2026, 17:37 Riyadh, as shown to the partner.
+const K1_FROZEN = { label: "15 ديسمبر", v: 25785, pace: 941152.5, total: 41416, b: 468.16, a: 2487, exp: 2.73972602739726 };
 const START = "2026-12-05", END = "2027-01-09", YEAR_END = "2027-12-04", BASE = "2026-11-10";  // BASE: relaunch; BASE..START-1 is the baseline
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => n == null ? "—" : Math.round(n).toLocaleString("en-US");
@@ -236,13 +238,15 @@ function render(data) {
     return `<div class="k"><span class="i">KPI ${i}</span><span class="l">${l}</span>
       <span class="v${v == null ? " off" : ""}">${v == null ? "—" : opt.txt ?? fmt(v)}${unit ? `<small>${unit}</small>` : ""}</span>
       <span class="t"><span>المستهدف <b>${tLabel}</b></span><span><b>${v == null ? "—" : (v / target * 100).toFixed(v / target < .1 ? 1 : 0) + "%"}</b> محقق</span></span>
-      ${gauge(v == null ? null : v / target * 100, pp == null ? null : Math.min(100, opt.pace / target * 100), opt.noExp ? null : expPct)}
+      ${gauge(v == null ? null : v / target * 100, pp == null ? null : Math.min(100, opt.pace / target * 100), opt.noExp ? null : opt.exp ?? expPct)}
       ${opt.base ? `<span class="b">${opt.base}</span>` : ""}
       <span class="n">${note}</span></div>`;
   };
   const d30 = addDays(START, 30);
   $("kpis").innerHTML = [
-    K(1, "اللاعبين الجدد في نسخة الصياهد", newSince, "لاعب جديد", 100000, "100,000 لاعب جديد", `بالوتيرة الحالية: <span class="num">${fmt(pace(newSince))}</span> سنوياً · الإجمالي الحين <span class="num">${fmt(P.total)}</span>`, { pace: pace(newSince), base: was("يومياً", fmt(B.sign)) + `<span>بعد: <span class="num">${fmt(A.sign)}</span> ${chip(A.sign, B.sign)}</span>` }),
+    // KPI 1 is frozen at the reading the partner was shown (5 Dec to 15 Dec); the other cards stay live.
+    (() => { const f = K1_FROZEN || { v: newSince, pace: pace(newSince), total: P.total, b: B.sign, a: A.sign, exp: expPct };
+      return K(1, "اللاعبين الجدد في نسخة الصياهد", f.v, "لاعب جديد", 100000, "100,000 لاعب جديد", `من 5 ديسمبر حتى ${K1_FROZEN ? K1_FROZEN.label : "اليوم"} · الوتيرة: <span class="num">${fmt(f.pace)}</span> سنوياً · الإجمالي <span class="num">${fmt(f.total)}</span>`, { pace: f.pace, exp: f.exp, base: was("يومياً", fmt(f.b)) + `<span>بعد: <span class="num">${fmt(f.a)}</span> ${chip(f.a, f.b)}</span>` }); })(),
     K(2, "اللاعبون النشطون", P.active30d, "شهرياً", 80000, "80,000 لاعب", `يومياً <span class="num">${fmt(P.active24h)}</span> · أسبوعياً <span class="num">${fmt(P.active7d)}</span>`, { noExp: 1, base: was("شهرياً", fmt(B.mau?.v)) + chip(P.active30d, B.mau?.v) }),
     K(3, "الاحتفاظ بعد 30 يوماً", null, "", 20, "20%", today >= d30 ? "بانتظار إضافة قياس الدفعات في API اللعبة" : `يُقاس أول مرة يوم <span class="num">${md(d30)}</span> (بعد 30 يوم من البداية) · مؤشر مبكر: <span class="num">${Math.round(P.active7d / P.total * 100)}%</span> لعبوا آخر 7 أيام`, { noExp: 1, base: B.ret ? was("لعبوا آخر 7 أيام", Math.round(B.ret.v * 100) + "%") + chip(P.active7d / P.total, B.ret.v) : "" }),
     K(5, "المعاملات داخل اللعبة", txSince, "عملية", 50000, "50,000 عملية سنوياً", `بالوتيرة الحالية: <span class="num">${fmt(pace(txSince))}</span> سنوياً`, { pace: pace(txSince), base: was("يومياً", fmt(B.tx)) + `<span>بعد: <span class="num">${fmt(A.tx)}</span> ${chip(A.tx, B.tx)}</span>` }),
@@ -280,7 +284,7 @@ const showTip = (e) => { const t = e.target.closest?.("[data-tip]"); if (!t) { t
   const x = (e.touches ? e.touches[0] : e).clientX, y = (e.touches ? e.touches[0] : e).clientY;
   tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, x + 14) + "px"; tip.style.top = (y + 16) + "px"; };
 addEventListener("mousemove", showTip); addEventListener("touchstart", showTip, { passive: true });
-const BUILD = "fa8265e65217";
+const BUILD = "d6f2cbbdd8f8";
 let last = "";
 async function pull() {
   try {
