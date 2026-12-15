@@ -155,7 +155,7 @@ html.mob .daylist{display:flex;flex-direction:column;gap:6px}
     <div class="live"><span class="dot"></span>تحديث مباشر كل 10 دقائق<b id="upd">—</b><span id="dayn"></span></div>
   </header>
 
-  <h2>رابط باور <small>زيارات رابط التحميل <span class="num">lw.sa/sa/b</span> حسب الجهاز</small></h2>
+  <h2>الرابط الخاص بـ بور <small>زيارات رابط التحميل <span class="num">lw.sa/sa/b</span> حسب الجهاز</small></h2>
   <div class="lnk" id="lnk"></div>
 
   <h2>المؤشرات الرئيسية <small>المستهدف السنوي · المحقق منذ 5 ديسمبر</small></h2>
@@ -196,7 +196,7 @@ const wdf = new Intl.DateTimeFormat("ar-SA-u-nu-latn", { weekday: "long", timeZo
 
 function renderLinks(L) {
   const box = $("lnk"), P = L?.power;
-  if (!P) { box.innerHTML = `<div class="c"><span class="s">بيانات رابط باور غير متاحة الحين</span></div>`; return; }
+  if (!P) { box.innerHTML = `<div class="c"><span class="s">جاري تحميل بيانات الرابط…</span></div>`; return; }
   const ph = P.ios + P.android, pct = (v) => ph ? Math.round(v / ph * 100) + "%" : "—";
   box.innerHTML = `
     <div class="c pw"><span class="l">إجمالي زيارات رابط باور</span><span class="big">${fmt(P.total)}</span><span class="s">الرابط <span class="num">lw.sa/sa/b</span></span></div>
@@ -467,11 +467,12 @@ const showTip = (e) => { const t = e.target.closest?.("[data-tip]"); if (!t) { t
   const x = (e.touches ? e.touches[0] : e).clientX, y = (e.touches ? e.touches[0] : e).clientY;
   tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, x + 14) + "px"; tip.style.top = (y + 16) + "px"; };
 addEventListener("mousemove", showTip); addEventListener("touchstart", showTip, { passive: true });
+const BUILD = "4c32dbad08a4";
 let last = "";
 async function pull() {
   try {
     const r = await fetch("data.json?t=" + Date.now(), { cache: "no-store" }); const t = await r.text();
-    if (t !== last) { last = t; render(JSON.parse(t)); }
+    if (t !== last) { last = t; const d = JSON.parse(t); if (d.build && d.build !== BUILD && !BUILD.startsWith("__")) { location.reload(); return; } render(d); }
   } catch (e) { console.error(e); }
 }
 pull(); setInterval(pull, 60000);
