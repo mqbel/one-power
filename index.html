@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>One &amp; Power · سنام</title>
+<title>نسخة الصياهد · سنام</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap">
 <style>
@@ -18,7 +18,7 @@ body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(242,166,9
 .num{font-family:var(--f-num);direction:ltr;unicode-bidi:isolate}
 header{display:flex;align-items:center;gap:18px;margin-bottom:24px}
 header img{width:58px;height:58px}
-header h1{margin:0;font-family:var(--f-num);font-size:38px;font-weight:700;color:var(--lantern);letter-spacing:.03em;text-shadow:0 0 18px rgba(242,166,90,.4)}
+header h1{margin:0;font-family:var(--f-ar);font-size:40px;font-weight:700;color:var(--lantern);text-shadow:0 0 18px rgba(242,166,90,.4)}
 header .sub{color:var(--muted);font-size:14px}
 header .vt{margin-inline-start:auto}
 header .live{text-align:left;color:var(--muted);font-size:13px}
@@ -139,7 +139,7 @@ html.mob .daylist{display:flex;flex-direction:column;gap:6px}
 <div class="wrap">
   <header>
     <img src="logo.png" alt="">
-    <div><h1>One &amp; Power</h1><div class="sub">مؤشرات لعبة سنام · من <span class="num">5/12/2026</span> إلى <span class="num">9/1/2027</span></div></div>
+    <div><h1>نسخة الصياهد</h1><div class="sub">مؤشرات لعبة سنام · من <span class="num">5/12/2026</span> إلى <span class="num">9/1/2027</span></div></div>
     <div class="vt" role="group" aria-label="طريقة العرض">
       <button type="button" data-v="mobile" title="عرض الجوال" aria-label="عرض الجوال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M10.5 18.5h3"/></svg></button>
       <button type="button" data-v="desktop" title="عرض الكمبيوتر" aria-label="عرض الكمبيوتر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5"/><path d="M8.5 20.5h7M12 16.5v4"/></svg></button>
@@ -241,7 +241,7 @@ function render(data) {
   };
   const d30 = addDays(START, 30);
   $("kpis").innerHTML = [
-    K(1, "نمو قاعدة اللاعبين", newSince, "لاعب جديد", 100000, "100,000 لاعب جديد", `بالوتيرة الحالية: <span class="num">${fmt(pace(newSince))}</span> سنوياً · الإجمالي الحين <span class="num">${fmt(P.total)}</span>`, { pace: pace(newSince), base: was("يومياً", fmt(B.sign)) + `<span>بعد: <span class="num">${fmt(A.sign)}</span> ${chip(A.sign, B.sign)}</span>` }),
+    K(1, "اللاعبين الجدد في نسخة الصياهد", newSince, "لاعب جديد", 100000, "100,000 لاعب جديد", `بالوتيرة الحالية: <span class="num">${fmt(pace(newSince))}</span> سنوياً · الإجمالي الحين <span class="num">${fmt(P.total)}</span>`, { pace: pace(newSince), base: was("يومياً", fmt(B.sign)) + `<span>بعد: <span class="num">${fmt(A.sign)}</span> ${chip(A.sign, B.sign)}</span>` }),
     K(2, "اللاعبون النشطون", P.active30d, "شهرياً", 80000, "80,000 لاعب", `يومياً <span class="num">${fmt(P.active24h)}</span> · أسبوعياً <span class="num">${fmt(P.active7d)}</span>`, { noExp: 1, base: was("شهرياً", fmt(B.mau?.v)) + chip(P.active30d, B.mau?.v) }),
     K(3, "الاحتفاظ بعد 30 يوماً", null, "", 20, "20%", today >= d30 ? "بانتظار إضافة قياس الدفعات في API اللعبة" : `يُقاس أول مرة يوم <span class="num">${md(d30)}</span> (بعد 30 يوم من البداية) · مؤشر مبكر: <span class="num">${Math.round(P.active7d / P.total * 100)}%</span> لعبوا آخر 7 أيام`, { noExp: 1, base: B.ret ? was("لعبوا آخر 7 أيام", Math.round(B.ret.v * 100) + "%") + chip(P.active7d / P.total, B.ret.v) : "" }),
     K(5, "المعاملات داخل اللعبة", txSince, "عملية", 50000, "50,000 عملية سنوياً", `بالوتيرة الحالية: <span class="num">${fmt(pace(txSince))}</span> سنوياً`, { pace: pace(txSince), base: was("يومياً", fmt(B.tx)) + `<span>بعد: <span class="num">${fmt(A.tx)}</span> ${chip(A.tx, B.tx)}</span>` }),
