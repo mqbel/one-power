@@ -26,6 +26,14 @@ header .live b{display:block;color:var(--moon);font-family:var(--f-num);font-siz
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);margin-inline-end:6px;vertical-align:middle}
 h2{font-size:18px;margin:30px 0 12px;color:var(--tent);display:flex;align-items:baseline;gap:12px}
 h2 small{font-size:12.5px;color:var(--muted);font-weight:500}
+.lnk{display:grid;grid-template-columns:1.6fr repeat(3,minmax(0,1fr)) 1.2fr;gap:14px}
+.lnk .c{min-width:0}.lnk .big{font-family:var(--f-num);font-size:34px;font-weight:600;color:var(--moon);line-height:1.1}
+.lnk .l{color:var(--muted);font-size:13px}.lnk .s{color:var(--muted);font-size:12.5px}
+.lnk .pw{border-color:rgba(242,166,90,.45)}.lnk .pw .big{color:var(--lantern)}
+.lnk .split{display:flex;height:8px;margin-top:6px;background:var(--line)}.lnk .split i{display:block;height:100%}
+.lnk svg{width:100%;height:46px;margin-top:4px}
+@media (max-width:1100px){.lnk{grid-template-columns:repeat(2,minmax(0,1fr))}.lnk .c:first-child{grid-column:1/-1}}
+html.mob .lnk{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}html.mob .lnk .c:first-child,html.mob .lnk .c:nth-child(4),html.mob .lnk .pw{grid-column:1/-1}html.mob .lnk .big{font-size:26px}
 .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .k{border:1px solid rgba(242,166,90,.35);background:linear-gradient(180deg,rgba(242,166,90,.08),var(--glass));padding:16px 18px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .k .i{font-family:var(--f-num);font-size:12px;color:var(--lantern);opacity:.8}
@@ -147,6 +155,9 @@ html.mob .daylist{display:flex;flex-direction:column;gap:6px}
     <div class="live"><span class="dot"></span>تحديث مباشر كل 10 دقائق<b id="upd">—</b><span id="dayn"></span></div>
   </header>
 
+  <h2>رابط التحميل <small>زيارات رابط تحميل سنام (lw.sa) حسب الجهاز · من 5 ديسمبر</small></h2>
+  <div class="lnk" id="lnk"></div>
+
   <h2>المؤشرات الرئيسية <small>المستهدف السنوي · المحقق منذ 5 ديسمبر</small></h2>
   <div class="kpis" id="kpis"></div>
 
@@ -183,9 +194,36 @@ const riyadh = () => new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10);
 const md = (d) => `${+d.slice(8)}/${+d.slice(5, 7)}`;
 const wdf = new Intl.DateTimeFormat("ar-SA-u-nu-latn", { weekday: "long", timeZone: "UTC" });
 
+function renderLinks(L, today) {
+  const box = $("lnk"); if (!L || !L.byDay?.length) { box.innerHTML = `<div class="c"><span class="s">بيانات الرابط غير متاحة الحين</span></div>`; return; }
+  const tot = (x) => x.android + x.ios + x.mac + x.other;
+  const aft = L.byDay.filter((x) => x.d >= START && x.d <= END), bef = L.byDay.filter((x) => x.d >= BASE && x.d < START);
+  const S = (k) => aft.reduce((t, x) => t + (k ? x[k] : tot(x)), 0);
+  const all = S(), ios = S("ios"), and = S("android"), mac = S("mac"), oth = S("other"), phones = ios + and || 1;
+  const fullA = aft.filter((x) => x.d < today), avgA = fullA.length ? fullA.reduce((t, x) => t + tot(x), 0) / fullA.length : null;
+  const avgB = bef.length ? bef.reduce((t, x) => t + tot(x), 0) / bef.length : null;
+  const ch = avgA == null || !avgB ? "" : `<span class="chip${avgA < avgB ? " dn" : ""}">${avgA >= avgB ? "▲ +" : "▼ "}${Math.round((avgA - avgB) / avgB * 100)}%</span>`;
+  const seq = L.byDay.filter((x) => x.d >= BASE), mx = Math.max(1, ...seq.map(tot)), w = 300 / Math.max(1, seq.length);
+  const bars = seq.map((x, i) => { const h = tot(x) / mx * 44; return `<rect x="${(300 - (i + 1) * w).toFixed(1)}" y="${(46 - h).toFixed(1)}" width="${(w * .78).toFixed(1)}" height="${h.toFixed(1)}" fill="${x.d >= START ? "#f2a65a" : "rgba(143,163,200,.45)"}" data-tip="${md(x.d)} · ${fmt(tot(x))} زيارة"/>`; }).join("");
+  const pct = (v) => Math.round(v / phones * 100);
+  const P = L.power;
+  box.innerHTML = `
+    <div class="c"><span class="l">زيارات رابط التحميل منذ 5/12</span><span class="big">${fmt(all)}</span>
+      <span class="s">يومياً بعد: <span class="num">${fmt(avgA)}</span> ${ch} · قبل: <span class="num">${fmt(avgB)}</span></span>
+      <svg viewBox="0 0 300 46" preserveAspectRatio="none">${bars}</svg></div>
+    <div class="c"><span class="l">آيفون / آيباد</span><span class="big" style="color:var(--sky)">${fmt(ios)}</span><span class="s"><span class="num">${pct(ios)}%</span> من الجوالات</span>
+      <div class="split"><i style="width:${pct(ios)}%;background:var(--sky)"></i><i style="width:${100 - pct(ios)}%;background:var(--ok)"></i></div></div>
+    <div class="c"><span class="l">أندرويد</span><span class="big" style="color:var(--ok)">${fmt(and)}</span><span class="s"><span class="num">${pct(and)}%</span> من الجوالات</span>
+      <div class="split"><i style="width:${100 - pct(and)}%;background:var(--sky)"></i><i style="width:${pct(and)}%;background:var(--ok)"></i></div></div>
+    <div class="c"><span class="l">ماك وأجهزة أخرى</span><span class="big">${fmt(mac + oth)}</span><span class="s">ماك <span class="num">${fmt(mac)}</span> (يُحوَّل لمتجر آبل) · أخرى <span class="num">${fmt(oth)}</span></span></div>
+    <div class="c pw"><span class="l">رابط باور <span class="num">lw.sa/sa/b</span></span><span class="big">${P ? fmt(P.total) : "—"}</span>
+      <span class="s">${P ? `آيفون <span class="num">${fmt(P.ios)}</span> · أندرويد <span class="num">${fmt(P.android)}</span> · أخرى <span class="num">${fmt(P.other)}</span>` : "الرابط غير موجود"}</span></div>`;
+}
+
 function render(data) {
   const snaps = data.snapshots.filter((s) => s.game?.connected);
   const cur = snaps[snaps.length - 1], P = cur.game.players, today = cur.date || riyadh();
+  renderLinks(data.links, today);
   const byDate = {}; for (const s of snaps) if (!s.game.stale) byDate[s.date] = s;
   const merge = (get) => { const m = {}; for (const s of snaps) for (const x of get(s) || []) m[x.d] = x; return m; };
   const sign = merge((s) => s.game.signupsByDay), buys = merge((s) => s.game.revenue?.byDay);
