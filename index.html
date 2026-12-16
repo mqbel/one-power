@@ -155,16 +155,17 @@ html.mob .daylist{display:flex;flex-direction:column;gap:6px}
     <div class="live"><span class="dot"></span>تحديث مباشر كل 10 دقائق<b id="upd">—</b><span id="dayn"></span></div>
   </header>
 
-  <h2>الرابط الخاص بـ بور <small>زيارات رابط التحميل <span class="num">lw.sa/sa/b</span> حسب الجهاز</small></h2>
+  <h2><span class="num">https://lw.sa/sa/b</span></h2>
   <div class="lnk" id="lnk"></div>
 
-  <h2>المؤشرات الرئيسية <small>المستهدف السنوي · المحقق منذ 5 ديسمبر</small></h2>
+  <h2>الأرقام حتى تاريخ 16 ديسمبر 2026</h2>
   <div class="kpis" id="kpis"></div>
 
 </div>
 <script>
 // Values read 15 Dec 2026, 17:37 Riyadh, as shown to the partner.
-const K1_FROZEN = { label: "15 ديسمبر", v: 25785, pace: 941152.5, total: 41416, b: 468.16, a: 2487, exp: 2.73972602739726 };
+// Values read 16 Dec 2026, 20:43 Riyadh, as shown to the partner.
+const K1_FROZEN = { label: "16 ديسمبر", v: 27882, pace: 925175.45, total: 43504, b: 438.28, a: 2415.09, exp: 3.0137 };
 const START = "2026-12-05", END = "2027-01-09", YEAR_END = "2027-12-04", BASE = "2026-11-10";  // BASE: relaunch; BASE..START-1 is the baseline
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => n == null ? "—" : Math.round(n).toLocaleString("en-US");
@@ -284,7 +285,7 @@ const showTip = (e) => { const t = e.target.closest?.("[data-tip]"); if (!t) { t
   const x = (e.touches ? e.touches[0] : e).clientX, y = (e.touches ? e.touches[0] : e).clientY;
   tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, x + 14) + "px"; tip.style.top = (y + 16) + "px"; };
 addEventListener("mousemove", showTip); addEventListener("touchstart", showTip, { passive: true });
-const BUILD = "d6f2cbbdd8f8";
+const BUILD = "cf9720bacc5c";
 let last = "";
 async function pull() {
   try {
