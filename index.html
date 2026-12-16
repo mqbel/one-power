@@ -24,7 +24,8 @@ header .vt{margin-inline-start:auto}
 header .live{text-align:left;color:var(--muted);font-size:13px}
 header .live b{display:block;color:var(--moon);font-family:var(--f-num);font-size:20px;font-weight:600}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);margin-inline-end:6px;vertical-align:middle}
-h2{font-size:18px;margin:30px 0 12px;color:var(--tent);display:flex;align-items:baseline;gap:12px}
+h2{font-size:34px;margin:40px 0 20px;color:var(--tent);display:flex;align-items:baseline;justify-content:center;gap:12px;text-align:center}
+html.mob h2{font-size:24px;margin:28px 0 14px}
 h2 small{font-size:12.5px;color:var(--muted);font-weight:500}
 .lnk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .lnk .c{min-width:0}.lnk .big{font-family:var(--f-num);font-size:34px;font-weight:600;color:var(--moon);line-height:1.1}
@@ -283,7 +284,7 @@ const showTip = (e) => { const t = e.target.closest?.("[data-tip]"); if (!t) { t
   const x = (e.touches ? e.touches[0] : e).clientX, y = (e.touches ? e.touches[0] : e).clientY;
   tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, x + 14) + "px"; tip.style.top = (y + 16) + "px"; };
 addEventListener("mousemove", showTip); addEventListener("touchstart", showTip, { passive: true });
-const BUILD = "2bb9e0af704b";
+const BUILD = "a445ab703751";
 let last = "";
 async function pull() {
   try {
