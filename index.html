@@ -35,6 +35,14 @@ h2 small{font-size:12.5px;color:var(--muted);font-weight:500}
 .lnk svg{width:100%;height:46px;margin-top:4px}
 @media (max-width:1100px){.lnk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 html.mob .lnk{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}html.mob .lnk .pw{grid-column:1/-1}html.mob .lnk .big{font-size:26px}
+.lcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:14px}
+.lcal .dc{border:1px solid var(--line);background:var(--glass);padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.lcal .dc .d{font-size:12.5px;color:var(--muted)}.lcal .dc b{font-family:var(--f-num);font-size:26px;font-weight:600;color:var(--lantern);direction:ltr;text-align:right;line-height:1.1}
+.lcal .dc .s{font-size:11.5px;color:var(--muted)}.lcal .dc .s .num{color:var(--moon)}
+.lcal .dc.t{border-color:rgba(242,166,90,.55)}.lcal .dc.f{opacity:.35}.lcal .dc.f b{color:var(--muted)}
+.lcal .dc i{display:block;height:5px;background:rgba(242,166,90,.18);margin-top:3px}.lcal .dc i s{display:block;height:100%;background:var(--lantern)}
+.lcal-h{text-align:center;color:var(--muted);font-size:15px;margin:22px 0 0}
+html.mob .lcal{grid-template-columns:repeat(2,minmax(0,1fr))}
 .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .k{border:1px solid rgba(242,166,90,.35);background:linear-gradient(180deg,rgba(242,166,90,.08),var(--glass));padding:16px 18px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .k .i{font-family:var(--f-num);font-size:12px;color:var(--lantern);opacity:.8}
@@ -158,6 +166,8 @@ html.mob .daylist{display:flex;flex-direction:column;gap:6px}
 
   <h2><span class="num">https://lw.sa/sa/b</span></h2>
   <div class="lnk" id="lnk"></div>
+  <div class="lcal-h">زوار الرابط يومياً · من دخل الرابط في كل يوم</div>
+  <div class="lcal" id="lcal"></div>
 
   <h2 id="frz">الأرقام حتى تاريخ 16 ديسمبر 2026</h2>
   <div class="kpis" id="kpis"></div>
@@ -185,10 +195,21 @@ function renderLinks(L) {
     <div class="c"><span class="l">ماك / أخرى</span><span class="big">${fmt(P.other)}</span><span class="s">ماك يُحوَّل لمتجر آبل</span></div>`;
 }
 
+// Daily visitors: links.json keeps the running total at the end of each day; a day = its total minus the day before.
+function renderLinkCal(L) {
+  const box = $("lcal"), D = L?.days; if (!D) { box.innerHTML = ""; return; }
+  const ds = Object.keys(D).sort(); if (!ds.length) return;
+  const today = riyadh(), K = ["android", "ios", "other", "total"];
+  const rows = ds.map((d, i) => { const prev = i ? D[ds[i - 1]] : null, o = {}; for (const k of K) o[k] = Math.max(0, (D[d][k] || 0) - (prev?.[k] || 0)); return { d, ...o }; });
+  const mx = Math.max(1, ...rows.map((r) => r.total));
+  const cells = rows.map((r) => `<div class="dc${r.d === today ? " t" : ""}"><span class="d">${r.d === today ? "اليوم" : wdf.format(new Date(r.d))} <span class="num">${md(r.d)}</span></span><b>${fmt(r.total)}</b><span class="s">آيفون <span class="num">${fmt(r.ios)}</span> · أندرويد <span class="num">${fmt(r.android)}</span> · أخرى <span class="num">${fmt(r.other)}</span></span><i><s style="width:${r.total / mx * 100}%"></s></i></div>`);
+  for (let d = addDays(ds[ds.length - 1], 1); d <= END; d = addDays(d, 1)) cells.push(`<div class="dc f"><span class="d">${wdf.format(new Date(d))} <span class="num">${md(d)}</span></span><b>—</b></div>`);
+  box.innerHTML = cells.join("");
+}
+
 function render(data) {
   const snaps = data.snapshots.filter((s) => s.game?.connected);
   const cur = snaps[snaps.length - 1], P = cur.game.players, today = cur.date || riyadh();
-  renderLinks(data.links);
   const byDate = {}; for (const s of snaps) if (!s.game.stale) byDate[s.date] = s;
   const merge = (get) => { const m = {}; for (const s of snaps) for (const x of get(s) || []) m[x.d] = x; return m; };
   const sign = merge((s) => s.game.signupsByDay), buys = merge((s) => s.game.revenue?.byDay);
@@ -284,7 +305,7 @@ const showTip = (e) => { const t = e.target.closest?.("[data-tip]"); if (!t) { t
   const x = (e.touches ? e.touches[0] : e).clientX, y = (e.touches ? e.touches[0] : e).clientY;
   tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, x + 14) + "px"; tip.style.top = (y + 16) + "px"; };
 addEventListener("mousemove", showTip); addEventListener("touchstart", showTip, { passive: true });
-const BUILD = "a445ab703751";
+const BUILD = "03fb96577ba3";
 let last = "";
 async function pull() {
   try {
@@ -292,7 +313,15 @@ async function pull() {
     if (t !== last) { last = t; const d = JSON.parse(t); if (d.build && d.build !== BUILD && !BUILD.startsWith("__")) { location.reload(); return; } render(d); }
   } catch (e) { console.error(e); }
 }
-pull(); setInterval(pull, 60000);
+// Link stats come from links.json, written every 15 minutes by a GitHub Action (works with the office Mac off).
+let lastL = "";
+async function pullLinks() {
+  try {
+    const t = await (await fetch("links.json?t=" + Date.now(), { cache: "no-store" })).text();
+    if (t !== lastL) { lastL = t; const L = JSON.parse(t); renderLinks(L); renderLinkCal(L); }
+  } catch (e) { console.error(e); }
+}
+pull(); pullLinks(); setInterval(pull, 60000); setInterval(pullLinks, 60000);
 </script>
 </body>
 </html>
