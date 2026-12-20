@@ -1,9 +1,9 @@
 // Runs in GitHub Actions (also when the office Mac is off). Reads the lw.sa stats page for the Power
 // link and writes links.json: current totals plus the running total at the end of each day (Riyadh).
-// The stats page answers differently on each load and period, so it is read several times and the
+// The stats page answers differently on each load, so the "today" view is read several times and the
 // highest number per field is kept; totals never go down. The key comes from the LWSA_KEY secret
 // and is never printed or written.
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const URL_ = process.env.LWSA_URL, KEY = process.env.LWSA_KEY, CODE = "b";
 if (!URL_ || !KEY) { console.log("links: secrets missing"); process.exit(0); }
@@ -18,17 +18,28 @@ const rowOf = (html) => {
   return null;
 };
 const get = async (q) => { try { const r = await fetch(`${URL_}?${q}k=${encodeURIComponent(KEY)}`, { headers: { "User-Agent": "Mozilla/5.0" } }); return r.ok ? rowOf(await r.text()) : null; } catch { return null; } };
-const rows = (await Promise.all(["", "days=1&", "days=7&", "days=30&", "days=90&", "days=365&"].flatMap((q) => [get(q), get(q)]))).filter(Boolean);
+// Today's visits come from the page's "today" view (days=1), read 6 times; the highest reading wins
+// and never goes down during the day. Running totals = totals at the end of 19 Dec (BASE) plus every
+// day's visits since. Days up to 19 Dec were read from the all-period views before this change.
+const BASE_DAY = "2026-12-19", F = ["android", "ios", "other"];
+const rows = (await Promise.all(Array.from({ length: 6 }, () => get("days=1&")))).filter(Boolean);
 if (!rows.length) { console.log("links: no reading this run"); process.exit(0); }
 
 const file = "links.json";
-const old = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { power: { android: 0, ios: 0, other: 0 }, days: {} };
-const p = { ...old.power };
-for (const r of rows) for (const k of ["android", "ios", "other"]) p[k] = Math.max(p[k] || 0, r[k]);
-p.total = p.android + p.ios + p.other;
+const old = JSON.parse(readFileSync(file, "utf8"));
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh" }).format(new Date());
-const days = { ...old.days, [today]: { ...p } };
-const changed = JSON.stringify(old.power) !== JSON.stringify(p) || JSON.stringify(old.days?.[today]) !== JSON.stringify(p);
-if (!changed) { console.log("links: no change", p.total); process.exit(0); }
-writeFileSync(file, JSON.stringify({ updatedAt: new Date().toISOString(), power: p, days }, null, 1) + "\n");
-console.log("links: updated", p.total);
+const visits = { ...(old.visits || {}) };
+const t = { ...(visits[today] || { android: 0, ios: 0, other: 0 }) };
+for (const r of rows) for (const k of F) t[k] = Math.max(t[k] || 0, r[k]);
+t.total = t.android + t.ios + t.other;
+visits[today] = t;
+const days = { ...old.days }, base = days[BASE_DAY];
+let run = { ...base };
+for (const d of Object.keys(visits).sort()) { if (d <= BASE_DAY) continue;
+  run = Object.fromEntries(F.map((k) => [k, run[k] + visits[d][k]])); run.total = run.android + run.ios + run.other; days[d] = { ...run }; }
+const p = days[Object.keys(days).sort().pop()];
+const out = { updatedAt: new Date().toISOString(), power: p, days, visits };
+const before = JSON.stringify({ ...old, updatedAt: 0 }), after = JSON.stringify({ ...out, updatedAt: 0 });
+if (before === after) { console.log("links: no change", p.total); process.exit(0); }
+writeFileSync(file, JSON.stringify(out, null, 1) + "\n");
+console.log("links: updated", p.total, "today", t.total);
