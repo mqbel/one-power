@@ -187,9 +187,10 @@ const wdf = new Intl.DateTimeFormat("ar-SA-u-nu-latn", { weekday: "long", timeZo
 function renderLinks(L) {
   const box = $("lnk"), P = L?.power;
   if (!P) { box.innerHTML = `<div class="c"><span class="s">جاري تحميل بيانات الرابط…</span></div>`; return; }
+  const gap = P.total - P.ios - P.android - P.other; // the total comes from a table without a device split
   const ph = P.ios + P.android, pct = (v) => ph ? Math.round(v / ph * 100) + "%" : "—";
   box.innerHTML = `
-    <div class="c pw"><span class="l">إجمالي زيارات رابط باور</span><span class="big">${fmt(P.total)}</span><span class="s">الرابط <span class="num">lw.sa/sa/b</span></span></div>
+    <div class="c pw"><span class="l">إجمالي زيارات رابط باور</span><span class="big">${fmt(P.total)}</span><span class="s">${gap > 0 ? `منها <span class="num">${fmt(gap)}</span> بدون تحديد نوع الجهاز` : `الرابط <span class="num">lw.sa/sa/b</span>`}</span></div>
     <div class="c"><span class="l">آيفون</span><span class="big" style="color:var(--sky)">${fmt(P.ios)}</span><span class="s"><span class="num">${pct(P.ios)}</span> من الجوالات</span></div>
     <div class="c"><span class="l">أندرويد</span><span class="big" style="color:var(--ok)">${fmt(P.android)}</span><span class="s"><span class="num">${pct(P.android)}</span> من الجوالات</span></div>
     <div class="c"><span class="l">ماك / أخرى</span><span class="big">${fmt(P.other)}</span><span class="s">ماك يُحوَّل لمتجر آبل</span></div>`;
@@ -305,7 +306,7 @@ const showTip = (e) => { const t = e.target.closest?.("[data-tip]"); if (!t) { t
   const x = (e.touches ? e.touches[0] : e).clientX, y = (e.touches ? e.touches[0] : e).clientY;
   tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, x + 14) + "px"; tip.style.top = (y + 16) + "px"; };
 addEventListener("mousemove", showTip); addEventListener("touchstart", showTip, { passive: true });
-const BUILD = "03fb96577ba3";
+const BUILD = "6bb41a4ec4f9";
 let last = "";
 async function pull() {
   try {
