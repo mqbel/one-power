@@ -1,10 +1,10 @@
 {
- "updatedAt": "2026-12-23T08:57:55.975Z",
+ "updatedAt": "2026-12-23T09:08:32.677Z",
  "power": {
-  "android": 1695,
-  "ios": 4047,
-  "other": 373,
-  "total": 6115
+  "android": 1704,
+  "ios": 4061,
+  "other": 375,
+  "total": 6140
  },
  "days": {
   "2026-12-15": {
@@ -56,10 +56,10 @@
    "total": 4763
   },
   "2026-12-23": {
-   "android": 1695,
-   "ios": 4047,
-   "other": 373,
-   "total": 6115
+   "android": 1704,
+   "ios": 4061,
+   "other": 375,
+   "total": 6140
   }
  },
  "visits": {
@@ -82,10 +82,10 @@
    "total": 1194
   },
   "2026-12-23": {
-   "android": 395,
-   "ios": 884,
-   "other": 73,
-   "total": 1352
+   "android": 404,
+   "ios": 898,
+   "other": 75,
+   "total": 1377
   }
  }
 }
