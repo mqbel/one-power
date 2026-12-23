@@ -43,7 +43,7 @@ html.mob .lnk{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}html.mob .l
 .lcal .dc i{display:block;height:5px;background:rgba(242,166,90,.18);margin-top:3px}.lcal .dc i s{display:block;height:100%;background:var(--lantern)}
 .lcal-h{text-align:center;color:var(--muted);font-size:15px;margin:22px 0 0}
 html.mob .lcal{grid-template-columns:repeat(2,minmax(0,1fr))}
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .k{border:1px solid rgba(242,166,90,.35);background:linear-gradient(180deg,rgba(242,166,90,.08),var(--glass));padding:16px 18px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .k .i{font-family:var(--f-num);font-size:12px;color:var(--lantern);opacity:.8}
 .k .l{font-size:15px;color:var(--tent)}
@@ -169,12 +169,11 @@ html.mob .daylist{display:flex;flex-direction:column;gap:6px}
   <div class="lcal-h">زوار الرابط يومياً · من دخل الرابط في كل يوم</div>
   <div class="lcal" id="lcal"></div>
 
-  <h2 id="frz">الأرقام حتى تاريخ 16 ديسمبر 2026</h2>
+  <h2 id="upto">الأرقام</h2>
   <div class="kpis" id="kpis"></div>
 
 </div>
 <script>
-// Values read 15 Dec 2026, 17:37 Riyadh, as shown to the partner.
 const START = "2026-12-05", END = "2027-01-09", YEAR_END = "2027-12-04", BASE = "2026-11-10";  // BASE: relaunch; BASE..START-1 is the baseline
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => n == null ? "—" : Math.round(n).toLocaleString("en-US");
@@ -213,19 +212,21 @@ function render(data) {
   const cur = snaps[snaps.length - 1], P = cur.game.players, today = cur.date || riyadh();
   const byDate = {}; for (const s of snaps) if (!s.game.stale) byDate[s.date] = s;
   const merge = (get) => { const m = {}; for (const s of snaps) for (const x of get(s) || []) m[x.d] = x; return m; };
-  const sign = merge((s) => s.game.signupsByDay), buys = merge((s) => s.game.revenue?.byDay);
+  const sign = merge((s) => s.game.signupsByDay);
   const days = []; for (let d = START; d <= END; d = addDays(d, 1)) days.push(d);
   const past = days.filter((d) => d <= today), full = past.filter((d) => d < today);
   const sum = (m, k, ds) => ds.reduce((t, d) => t + (m[d]?.[k] || 0), 0);
-  const newSince = sum(sign, "players", past), txSince = sum(buys, "purchases", past);
+  const newSince = sum(sign, "players", past);
   const elapsed = Math.max(1, full.length), yearDays = span(START, YEAR_END);
   const y26 = span(START, "2026-12-31");
-  const pace = (v) => v / elapsed * y26;  // expected total by 31 Dec 2026, from the daily rate of completed days
+  const pace = (v) => today > "2026-12-31" ? null : v / elapsed * y26;  // expected total by 31 Dec 2026, from the daily rate of completed days
   const spons = (data.power?.sponsorships || []).reduce((t, x) => t + (+x.sar || 0), 0);
   // Player base at the start of 5 Dec = total at end of 5 Dec minus that day's sign-ups (the 4 Dec reading failed).
   const firstTotal = byDate[START] && sign[START] ? byDate[START].game.players.total - sign[START].players : null;
 
   $("upd").textContent = new Date(cur.game.generatedAt || cur.fetchedAt).toLocaleString("en-GB", { timeZone: "Asia/Riyadh", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+  const dayMonth = new Intl.DateTimeFormat("ar-u-nu-latn-ca-gregory", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(today));
+  $("upto").textContent = `الأرقام حتى تاريخ ${dayMonth} ${today.slice(0, 4)}`;
   $("dayn").textContent = `اليوم ${past.length} من ${days.length}`;
 
   // Baseline: relaunch (BASE) to 4 Dec. Daily averages use complete days; growth uses completed days since 5 Dec.
@@ -234,10 +235,10 @@ function render(data) {
   const avgM = (m, k, ds) => { const v = ds.map((d) => m[d]?.[k]).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   const avgS = (ds, f) => { const v = ds.map((d) => byDate[d] ? f(byDate[d]) : null).filter((x) => x != null); return v.length ? { v: v.reduce((a, b) => a + b, 0) / v.length, n: v.length } : null; };
   const lastBefore = (f) => { const s = snaps.filter((x) => x.date <= bEnd && !x.game.stale).pop(); return s ? { v: f(s), d: s.date } : null; };
-  const B = { sign: avgM(sign, "players", bDays), tx: avgM(buys, "purchases", bDays), dau: avgS(bDays, (s) => s.game.players.active24h),
+  const B = { sign: avgM(sign, "players", bDays), dau: avgS(bDays, (s) => s.game.players.active24h),
     mau: lastBefore((s) => s.game.players.active30d), tot: lastBefore((s) => s.game.players.total), ret: lastBefore((s) => s.game.players.active7d / s.game.players.total),
     stick: lastBefore((s) => s.game.rates?.stickiness) };
-  const A = { sign: avgM(sign, "players", full), tx: avgM(buys, "purchases", full), dau: avgS(past, (s) => s.game.players.active24h) };
+  const A = { sign: avgM(sign, "players", full), dau: avgS(past, (s) => s.game.players.active24h) };
   const chip = (a, b) => a == null || b == null || b <= 0 ? "" : `<span class="chip${a < b ? " dn" : ""}">${a >= b ? "▲ +" : "▼ "}${Math.round((a - b) / b * 100)}%</span>`;
   const was = (label, v, extra = "") => `<span>قبل 5/12: ${label} <span class="num">${v}</span>${extra}</span>`;
   const pct = (v, t) => t ? Math.min(100, v / t * 100) : 0;
@@ -267,11 +268,9 @@ function render(data) {
   };
   const d30 = addDays(START, 30);
   $("kpis").innerHTML = [
-    // KPI 1 is frozen at the reading the partner was shown (5 Dec to 15 Dec); the other cards stay live.
-    K(1, "اللاعبين الجدد في نسخة الصياهد", newSince, "لاعب جديد", 100000, "100,000 لاعب جديد", `من 5 ديسمبر حتى ${+cur.date.slice(8)} ديسمبر · المتوقع حتى نهاية 2026: <span class="num">${fmt(pace(newSince))}</span> · الإجمالي <span class="num">${fmt(P.total)}</span>`, { pace: pace(newSince), base: was("يومياً", fmt(B.sign)) + `<span>بعد: <span class="num">${fmt(A.sign)}</span> ${chip(A.sign, B.sign)}</span>` }),
+    K(1, "اللاعبين الجدد في نسخة الصياهد", newSince, "لاعب جديد", 100000, "100,000 لاعب جديد", `من 5 ديسمبر حتى ${dayMonth}${pace(newSince) == null ? "" : ` · المتوقع حتى نهاية 2026: <span class="num">${fmt(pace(newSince))}</span>`} · الإجمالي <span class="num">${fmt(P.total)}</span>`, { pace: pace(newSince), base: was("يومياً", fmt(B.sign)) + `<span>بعد: <span class="num">${fmt(A.sign)}</span> ${chip(A.sign, B.sign)}</span>` }),
     K(2, "اللاعبون النشطون", P.active30d, "شهرياً", 80000, "80,000 لاعب", `يومياً <span class="num">${fmt(P.active24h)}</span> · أسبوعياً <span class="num">${fmt(P.active7d)}</span>`, { noExp: 1, base: was("شهرياً", fmt(B.mau?.v)) + chip(P.active30d, B.mau?.v) }),
     K(3, "الاحتفاظ بعد 30 يوماً", null, "", 20, "20%", today >= d30 ? "بانتظار إضافة قياس الدفعات في API اللعبة" : `يُقاس أول مرة يوم <span class="num">${md(d30)}</span> (بعد 30 يوم من البداية) · مؤشر مبكر: <span class="num">${Math.round(P.active7d / P.total * 100)}%</span> لعبوا آخر 7 أيام`, { noExp: 1, base: B.ret ? was("لعبوا آخر 7 أيام", Math.round(B.ret.v * 100) + "%") + chip(P.active7d / P.total, B.ret.v) : "" }),
-    K(5, "المعاملات داخل اللعبة", txSince, "عملية", 50000, "50,000 عملية سنوياً", `المتوقع حتى نهاية 2026: <span class="num">${fmt(pace(txSince))}</span>`, { pace: pace(txSince), base: was("يومياً", fmt(B.tx)) + `<span>بعد: <span class="num">${fmt(A.tx)}</span> ${chip(A.tx, B.tx)}</span>` }),
     K(6, "الرعايات المحصّلة", spons, "ريال", 1500000, "1.5 مليون ريال", "تُدخل يدوياً عند تحصيل كل رعاية"),
   ].join("");
 
@@ -306,7 +305,7 @@ const showTip = (e) => { const t = e.target.closest?.("[data-tip]"); if (!t) { t
   const x = (e.touches ? e.touches[0] : e).clientX, y = (e.touches ? e.touches[0] : e).clientY;
   tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, x + 14) + "px"; tip.style.top = (y + 16) + "px"; };
 addEventListener("mousemove", showTip); addEventListener("touchstart", showTip, { passive: true });
-const BUILD = "6bb41a4ec4f9";
+const BUILD = "7c1fdc8e067f";
 let last = "";
 async function pull() {
   try {
