@@ -265,7 +265,7 @@ function render(data) {
   };
   const d30 = addDays(START, 30);
   $("kpis").innerHTML = [
-    K(1, "اللاعبين الجدد في نسخة الصياهد", newSince, "لاعب جديد", 100000, "100,000 لاعب جديد", `من 5 ديسمبر حتى ${dayMonth}${pace(newSince) == null ? "" : ` · المتوقع حتى نهاية 2026: <span class="num">${fmt(pace(newSince))}</span>`} · الإجمالي <span class="num">${fmt(P.total)}</span>`, { pace: pace(newSince), base: was("يومياً", fmt(B.sign)) + `<span>بعد: <span class="num">${fmt(A.sign)}</span> ${chip(A.sign, B.sign)}</span>` }),
+    K(1, "اللاعبين الجدد في نسخة الصياهد", newSince, "لاعب جديد", 100000, "100,000 لاعب جديد", `من 5 ديسمبر حتى ${dayMonth}${pace(newSince) == null ? "" : ` · المتوقع حتى نهاية 2026: <span class="num">${fmt(pace(newSince))}</span>`} · الإجمالي <span class="num" style="color:var(--lantern)">${fmt(P.total)}</span>`, { pace: pace(newSince), base: was("يومياً", fmt(B.sign)) + `<span>بعد: <span class="num">${fmt(A.sign)}</span> ${chip(A.sign, B.sign)}</span>` }),
     K(2, "اللاعبون النشطون", P.active30d, "شهرياً", 80000, "80,000 لاعب", `يومياً <span class="num">${fmt(P.active24h)}</span> · أسبوعياً <span class="num">${fmt(P.active7d)}</span>`, { noExp: 1, base: was("شهرياً", fmt(B.mau?.v)) + chip(P.active30d, B.mau?.v) }),
     K(3, "الاحتفاظ بعد 30 يوماً", null, "", 20, "20%", today >= d30 ? "بانتظار إضافة قياس الدفعات في API اللعبة" : `يُقاس أول مرة يوم <span class="num">${md(d30)}</span> (بعد 30 يوم من البداية) · مؤشر مبكر: <span class="num">${Math.round(P.active7d / P.total * 100)}%</span> لعبوا آخر 7 أيام`, { noExp: 1, base: B.ret ? was("لعبوا آخر 7 أيام", Math.round(B.ret.v * 100) + "%") + chip(P.active7d / P.total, B.ret.v) : "" }),
     K(6, "الرعايات المحصّلة", spons, "ريال", 1500000, "1.5 مليون ريال", "تُدخل يدوياً عند تحصيل كل رعاية"),
@@ -302,7 +302,7 @@ const showTip = (e) => { const t = e.target.closest?.("[data-tip]"); if (!t) { t
   const x = (e.touches ? e.touches[0] : e).clientX, y = (e.touches ? e.touches[0] : e).clientY;
   tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, x + 14) + "px"; tip.style.top = (y + 16) + "px"; };
 addEventListener("mousemove", showTip); addEventListener("touchstart", showTip, { passive: true });
-const BUILD = "d50040c782a8";
+const BUILD = "132ec29185a7";
 let last = "";
 async function pull() {
   try {
